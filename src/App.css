@@ -1,10 +1,239 @@
-/* Your Plugin CSS */
+/* ============================================
+   Framer Wrapper Plugin - Styles
+   Uses Framer CSS variables for theme consistency
+   ============================================ */
 
-main {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    padding: 0 15px 15px 15px;
-    height: 100%;
-    gap: 15px;
+/* Plugin Container */
+.plugin-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  gap: 16px;
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text);
+  overflow-y: auto;
+}
+
+/* Header */
+.plugin-header {
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--framer-color-divider);
+}
+
+.plugin-header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: var(--framer-color-text);
+}
+
+.plugin-header .subtitle {
+  font-size: 12px;
+  color: var(--framer-color-text-secondary);
+  margin: 0;
+}
+
+/* Section Titles */
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--framer-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 10px 0;
+}
+
+/* Status Card */
+.status-card {
+  background: var(--framer-color-bg-secondary);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.status-card h3 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--framer-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 10px 0;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.status-row:not(:last-child) {
+  border-bottom: 1px solid var(--framer-color-divider);
+}
+
+.status-label {
+  font-size: 13px;
+  color: var(--framer-color-text);
+}
+
+/* Status Badges */
+.status-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-active {
+  background: rgba(52, 199, 89, 0.15);
+  color: #34c759;
+}
+
+.status-inactive {
+  background: rgba(142, 142, 147, 0.15);
+  color: var(--framer-color-text-secondary);
+}
+
+.status-disabled {
+  background: rgba(255, 59, 48, 0.15);
+  color: #ff3b30;
+}
+
+.status-warning {
+  background: rgba(255, 149, 0, 0.15);
+  color: #ff9500;
+}
+
+/* Sections */
+.status-section,
+.actions-section,
+.build-section {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Button Groups */
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Buttons - Primary uses Framer class, Secondary is custom */
+.framer-button-secondary {
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 8px;
+  background: var(--framer-color-bg-secondary);
+  color: var(--framer-color-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.framer-button-secondary:hover:not(:disabled) {
+  background: var(--framer-color-bg-tertiary, rgba(255, 255, 255, 0.05));
+  border-color: var(--framer-color-text-secondary);
+}
+
+.framer-button-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.framer-button-primary {
+  width: 100%;
+}
+
+.framer-button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Input Groups */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--framer-color-text-secondary);
+}
+
+.input-group input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13px;
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 8px;
+  background: var(--framer-color-bg-secondary);
+  color: var(--framer-color-text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.input-group input:focus {
+  border-color: var(--framer-color-tint);
+}
+
+.input-group input::placeholder {
+  color: var(--framer-color-text-tertiary, rgba(255, 255, 255, 0.3));
+}
+
+/* Helper Text */
+.helper-text {
+  font-size: 11px;
+  color: var(--framer-color-text-secondary);
+  margin: 8px 0 0 0;
+  line-height: 1.4;
+}
+
+.helper-text.warning {
+  color: #ff9500;
+}
+
+/* Footer */
+.plugin-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--framer-color-divider);
+  text-align: center;
+}
+
+.plugin-footer a {
+  font-size: 12px;
+  color: var(--framer-color-tint);
+  text-decoration: none;
+}
+
+.plugin-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Scrollbar Styling */
+.plugin-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.plugin-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.plugin-container::-webkit-scrollbar-thumb {
+  background: var(--framer-color-divider);
+  border-radius: 3px;
+}
+
+.plugin-container::-webkit-scrollbar-thumb:hover {
+  background: var(--framer-color-text-secondary);
 }
