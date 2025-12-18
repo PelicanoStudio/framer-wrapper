@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Framer Wrapper</string>
+    <string name="title_activity_main">Framer Wrapper</string>
+    <string name="package_name">com.pelicano.framerwrapper</string>
+    <string name="custom_url_scheme">com.pelicano.framerwrapper</string>
+</resources>

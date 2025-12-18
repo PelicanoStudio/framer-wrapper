@@ -173,6 +173,7 @@ Plugins can only do what the user is allowed to do. Protected methods will throw
 
 - `setCustomCode` - Requires site editing permissions
 - `createCodeFile` - Requires code editing permissions
+- `setAttributes` - Requires canvas editing permissions (for modifying layer properties)
 - `addText`, `addSVG`, `addImage` - Requires canvas editing permissions
 - `Collection.addItems`, `Collection.removeItems` - Requires CMS permissions
 - `ManagedCollection.*` - Requires CMS management permissions
@@ -282,3 +283,114 @@ The plugin manifest file supports:
 | `collection`                 | CMS collection mode  | CMS panel                   |
 | `configureManagedCollection` | Configure synced CMS | Managed collection settings |
 | `syncManagedCollection`      | Background sync      | Automatic/scheduled         |
+
+## **9\. FrameNode Attributes Reference (Discovered)**
+
+> **📋 NOTE:** This is a complete list of attributes available on `FrameNode` objects, discovered through runtime testing. These can be read and modified via `node.setAttributes()`.
+
+### **Identity & State**
+
+| Attribute    | Type    | Description                                          |
+| ------------ | ------- | ---------------------------------------------------- |
+| `id`         | string  | Unique node identifier (read-only)                   |
+| `originalId` | string  | Original ID before cloning (read-only)               |
+| `__class`    | string  | Node type: "FrameNode", "TextNode", etc. (read-only) |
+| `name`       | string  | Layer name shown in panel                            |
+| `visible`    | boolean | Layer visibility                                     |
+| `locked`     | boolean | Prevent editing                                      |
+
+### **Visual Properties**
+
+| Attribute            | Type        | Description            |
+| -------------------- | ----------- | ---------------------- |
+| `opacity`            | number      | 0-1 transparency       |
+| `backgroundColor`    | string/null | Background color       |
+| `backgroundImage`    | object/null | Background image asset |
+| `backgroundGradient` | object/null | Gradient fill          |
+| `border`             | object/null | Border styling         |
+| `borderRadius`       | string      | e.g., "8px" or "50%"   |
+| `rotation`           | number      | Degrees                |
+| `imageRendering`     | string/null | Rendering mode         |
+
+### **Positioning**
+
+| Attribute                        | Type        | Description                     |
+| -------------------------------- | ----------- | ------------------------------- |
+| `position`                       | string      | "relative", "absolute", "fixed" |
+| `top`, `right`, `bottom`, `left` | string/null | Position offsets                |
+| `centerX`, `centerY`             | string/null | Center positioning              |
+| `zIndex`                         | number/null | Stack order                     |
+
+### **Sizing**
+
+| Attribute                | Type        | Description                   |
+| ------------------------ | ----------- | ----------------------------- |
+| `width`, `height`        | string      | e.g., "120px", "100%", "auto" |
+| `minWidth`, `maxWidth`   | string/null | Width constraints             |
+| `minHeight`, `maxHeight` | string/null | Height constraints            |
+| `aspectRatio`            | number/null | Width/height ratio            |
+
+### **Layout (Flex/Stack)**
+
+| Attribute                            | Type         | Description                           |
+| ------------------------------------ | ------------ | ------------------------------------- |
+| `layout`                             | string/null  | Layout mode                           |
+| `gap`                                | string/null  | Child spacing                         |
+| `padding`                            | object/null  | Internal padding                      |
+| `overflow`, `overflowX`, `overflowY` | string       | "visible", "hidden", "scroll", "clip" |
+| `stackDirection`                     | string/null  | "horizontal", "vertical"              |
+| `stackDistribution`                  | string/null  | Main axis alignment                   |
+| `stackAlignment`                     | string/null  | Cross axis alignment                  |
+| `stackWrapEnabled`                   | boolean/null | Allow wrapping                        |
+
+### **Grid Layout**
+
+| Attribute                                                  | Type        | Description          |
+| ---------------------------------------------------------- | ----------- | -------------------- |
+| `gridColumnCount`, `gridRowCount`                          | number/null | Grid dimensions      |
+| `gridColumnWidth`, `gridRowHeight`                         | string/null | Cell sizes           |
+| `gridColumnWidthType`, `gridRowHeightType`                 | string/null | Sizing mode          |
+| `gridColumnMinWidth`                                       | string/null | Minimum column width |
+| `gridAlignment`                                            | string/null | Content alignment    |
+| `gridItemColumnSpan`, `gridItemRowSpan`                    | number/null | Item spanning        |
+| `gridItemFillCellWidth`, `gridItemFillCellHeight`          | boolean     | Fill behavior        |
+| `gridItemHorizontalAlignment`, `gridItemVerticalAlignment` | string/null | Item alignment       |
+
+### **Links & Interactions**
+
+| Attribute          | Type         | Description          |
+| ------------------ | ------------ | -------------------- |
+| `link`             | string/null  | Navigation URL       |
+| `linkOpenInNewTab` | boolean/null | Target behavior      |
+| `gesture`          | object/null  | Gesture interactions |
+
+### **Variants & Breakpoints**
+
+| Attribute             | Type        | Description               |
+| --------------------- | ----------- | ------------------------- |
+| `isVariant`           | boolean     | Is this a variant layer   |
+| `isPrimaryVariant`    | boolean     | Is the default variant    |
+| `isBreakpoint`        | boolean     | Is a breakpoint layer     |
+| `isPrimaryBreakpoint` | boolean     | Is the default breakpoint |
+| `inheritsFromId`      | string/null | Parent variant ID         |
+
+## **10\. Limitations & Known Issues**
+
+### **Properties NOT Available via Plugin API**
+
+> **❌ NOT ACCESSIBLE:** The following properties exist internally in Framer but cannot be set via `setAttributes()`:
+
+- `codeOverride` - Code overrides must be applied manually through the Framer UI
+- `componentId` - Component assignment is read-only
+- Animation/transition properties
+- Variant triggers
+
+### **Working Around Override Limitations**
+
+Since programmatic override application is not possible, the recommended workflow is:
+
+1. **Generate the override code file** via `framer.createCodeFile()`
+2. **Provide clear instructions** to the user on how to apply overrides manually
+3. **Use the Code Overrides dropdown** in Framer's right panel
+
+This is the standard approach used by all Framer plugins that work with code overrides.

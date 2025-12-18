@@ -1,7 +1,11 @@
 import { framer, CustomCode, PublishInfo, useIsAllowedTo } from "framer-plugin";
 import { useState, useEffect, useCallback } from "react";
 import { injectBridge, getBridgeStatus, BridgeStatus } from "./utils/bridge";
-import { createOverridesFile, getOverridesStatus, OverridesStatus } from "./utils/overrides";
+import { 
+  createOverridesFile, 
+  getOverridesStatus, 
+  OverridesStatus,
+} from "./utils/overrides";
 import "./App.css";
 
 // Initialize the plugin UI

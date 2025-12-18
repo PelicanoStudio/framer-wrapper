@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Framer Wrapper</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+      iframe {
+        width: 100%; height: 100%; border: none;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+    </style>
+  </head>
+  <body>
+    <iframe
+      id="framer-content"
+      src="https://joyful-feedback-591189.framer.app/"
+      allow="camera; microphone; geolocation; accelerometer; gyroscope"
+      allowfullscreen
+    ></iframe>
+
+    <script>
+      (function() {
+        console.log('🔌 Native Bridge: Initializing...');
+        
+        var Capacitor = window.Capacitor;
+        var isNative = Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+        var Plugins = Capacitor && Capacitor.Plugins ? Capacitor.Plugins : {};
+        
+        console.log('📱 Platform:', Capacitor ? Capacitor.getPlatform() : 'web');
+        console.log('🌐 Is Native:', isNative);
+
+        // Plugin references
+        var Haptics = Plugins.Haptics;
+      var Toast = Plugins.Toast;
+      var Browser = Plugins.Browser;
+      var NativeSettings = Plugins.NativeSettings;
+      var Share = Plugins.Share;
+      var Camera = Plugins.Camera;
+      var BarcodeScanner = Plugins.BarcodeScanner;
+
+        // Helper: send message to iframe
+        function sendToIframe(type, data) {
+          var iframe = document.getElementById('framer-content');
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: type, data: data }, '*');
+          }
+        }
+
+        // Bridge handlers
+        var bridge = {
+          
+    triggerHaptic: function(style) {
+      style = style || 'medium';
+      console.log('📳 triggerHaptic:', style);
+      
+      if (!Haptics) {
+        console.log('💡 Haptic simulated');
+        return Promise.resolve({ success: true, simulated: true });
+      }
+
+      var impactStyle = { light: 'LIGHT', medium: 'MEDIUM', heavy: 'HEAVY' }[style] || 'MEDIUM';
+      return Haptics.impact({ style: impactStyle })
+        .then(function() { return { success: true }; })
+        .catch(function(e) { return { success: false, error: e.message }; });
+    },
+
+    showToast: function(message, duration) {
+      console.log('🍞 showToast:', message);
+      
+      if (!Toast) {
+        alert(message);
+        return Promise.resolve({ success: true, simulated: true });
+      }
+
+      return Toast.show({ text: message, duration: duration || 'short' })
+        .then(function() { return { success: true }; })
+        .catch(function(e) { return { success: false, error: e.message }; });
+    },
+
+    openBrowser: function(url) {
+      console.log('🌐 openBrowser:', url);
+      
+      if (!Browser) {
+        window.open(url, '_blank');
+        return Promise.resolve({ success: true, simulated: true });
+      }
+
+      return Browser.open({ url: url })
+        .then(function() { return { success: true }; })
+        .catch(function(e) { return { success: false, error: e.message }; });
+    },
+
+    openSettings: function() {
+      console.log('⚙️ openSettings');
+      
+      if (!NativeSettings) {
+        console.log('💡 NativeSettings plugin not available');
+        return Promise.resolve({ success: false, message: 'NativeSettings not available' });
+      }
+
+      return NativeSettings.open({ optionAndroid: 'application_details', optionIOS: 'app' })
+        .then(function() {
+          console.log('✅ Settings opened');
+          return { success: true };
+        })
+        .catch(function(e) {
+          console.error('❌ Settings error:', e);
+          return { success: false, error: e.message };
+        });
+    },
+
+    share: function(data) {
+      console.log('📤 share:', data);
+      
+      if (!Share) {
+        if (navigator.share) {
+          return navigator.share({ title: data.title, url: data.url })
+            .then(function() { return { success: true }; });
+        }
+        return Promise.resolve({ success: false, message: 'Share not available' });
+      }
+
+      return Share.share({
+        title: data.title || 'Shared from App',
+        text: data.text || '',
+        url: data.url || window.location.href,
+        dialogTitle: 'Share'
+      })
+      .then(function() { return { success: true }; })
+      .catch(function(e) { return { success: false, error: e.message }; });
+    },
+
+    openCamera: function() {
+      console.log('📷 openCamera');
+      
+      if (!Camera) {
+        console.log('💡 Camera not available');
+        return Promise.resolve({ success: false, message: 'Camera not available' });
+      }
+
+      return Camera.getPhoto({
+        quality: 90,
+        allowEditing: false,
+        resultType: 'uri',
+        source: 'CAMERA'
+      })
+      .then(function(photo) {
+        console.log('✅ Photo captured');
+        sendToIframe('FRAMER_CAMERA_RESULT', { photo: photo.webPath });
+        return { success: true, photo: photo.webPath };
+      })
+      .catch(function(e) { return { success: false, error: e.message }; });
+    },
+
+    openScanner: function() {
+      console.log('🔍 openScanner');
+      
+      if (!BarcodeScanner) {
+        return Promise.resolve({ success: false, message: 'Scanner not available' });
+      }
+
+      return BarcodeScanner.checkPermission({ force: true })
+        .then(function() { return BarcodeScanner.startScan(); })
+        .then(function(result) {
+          if (result.hasContent) {
+            sendToIframe('FRAMER_SCAN_RESULT', { content: result.content });
+            return { success: true, content: result.content };
+          }
+          return { success: false, message: 'No content' };
+        })
+        .catch(function(e) { return { success: false, error: e.message }; });
+    }
+        };
+
+        window.FramerWrapperBridge = bridge;
+
+        // Listen for messages from iframe
+        window.addEventListener('message', function(event) {
+          var data = event.data || {};
+          if (data.type !== 'FRAMER_NATIVE_CALL') return;
+          
+          var action = data.action;
+          var payload = data.payload;
+          console.log('📨 Received:', action, payload);
+          
+          var resultPromise;
+          switch(action) {
+            
+            case 'haptics':
+              resultPromise = bridge.triggerHaptic(payload);
+              break;
+            case 'toast':
+              resultPromise = bridge.showToast(payload);
+              break;
+            case 'browser':
+              resultPromise = bridge.openBrowser(payload);
+              break;
+            case 'share':
+              resultPromise = bridge.share(payload);
+              break;
+            case 'scanner':
+              resultPromise = bridge.openCamera(payload);
+              break;
+            case 'camera':
+              resultPromise = bridge.openCamera(payload);
+              break;
+            case 'qr':
+              resultPromise = bridge.openScanner(payload);
+              break;
+            case 'settings':
+              resultPromise = bridge.openSettings(payload);
+              break;
+            default:
+              console.log('❓ Unknown action:', action);
+              resultPromise = Promise.resolve({ success: false, error: 'Unknown action' });
+          }
+          
+          if (resultPromise) {
+            resultPromise.then(function(result) {
+              sendToIframe('FRAMER_NATIVE_RESPONSE', { action: action, result: result });
+            });
+          }
+        });
+
+        console.log('✅ Native Bridge: Ready!');
+        console.log('🔗 Methods:', Object.keys(bridge));
+      })();
+    </script>
+  </body>
+</html>

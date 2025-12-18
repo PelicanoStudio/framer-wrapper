@@ -13,6 +13,8 @@ const BRIDGE_HTML = `
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+    /* Remove tap highlight globally */
+    -webkit-tap-highlight-color: transparent;
   }
   /* Re-enable selection for form inputs */
   input, textarea {
@@ -21,17 +23,69 @@ const BRIDGE_HTML = `
   }
 </style>
 <script>
-  window.FramerNative = {
-    postMessage: function(action, payload) {
-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.framerWrapper) {
-        window.webkit.messageHandlers.framerWrapper.postMessage(JSON.stringify({ action: action, payload: payload }));
-      } else if (window.AndroidBridge) {
-        window.AndroidBridge.postMessage(JSON.stringify({ action: action, payload: payload }));
-      } else {
-        console.log("Wrapper Bridge not found (Web Mode):", action, payload);
+  (function() {
+    // Native bridge for communication with Capacitor parent window
+    window.FramerNative = {
+      postMessage: function(action, payload) {
+        // Method 1: If we're in an iframe, use postMessage to parent
+        if (window.parent !== window) {
+          window.parent.postMessage({
+            type: 'FRAMER_NATIVE_CALL',
+            action: action,
+            payload: payload
+          }, '*');
+          console.log('📱 [FramerNative] Sent to parent:', action, payload);
+          return;
+        }
+        
+        // Method 2: Direct Capacitor bridge (if not in iframe)
+        if (window.FramerWrapperBridge) {
+          var bridge = window.FramerWrapperBridge;
+          switch(action) {
+            case 'haptics':
+              bridge.triggerHaptic && bridge.triggerHaptic(payload);
+              break;
+            case 'share':
+              bridge.share && bridge.share({ url: payload });
+              break;
+            case 'scanner':
+              bridge.openCamera && bridge.openCamera();
+              break;
+            case 'settings':
+              bridge.openSettings && bridge.openSettings();
+              break;
+            default:
+              console.log('📱 [FramerNative] Unknown action:', action);
+          }
+          return;
+        }
+        
+        // Method 3: iOS WKWebView
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.framerWrapper) {
+          window.webkit.messageHandlers.framerWrapper.postMessage(JSON.stringify({ action: action, payload: payload }));
+          return;
+        }
+        
+        // Method 4: Android WebView
+        if (window.AndroidBridge) {
+          window.AndroidBridge.postMessage(JSON.stringify({ action: action, payload: payload }));
+          return;
+        }
+        
+        // Fallback: Just log
+        console.log('📱 [FramerNative] Web Mode (no bridge):', action, payload);
       }
-    }
-  };
+    };
+    
+    // Listen for responses from parent (if in iframe)
+    window.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'FRAMER_NATIVE_RESPONSE') {
+        console.log('📱 [FramerNative] Response from parent:', event.data);
+      }
+    });
+    
+    console.log('📱 [FramerNative] Bridge initialized, iframe:', window.parent !== window);
+  })();
 </script>
 `;
 

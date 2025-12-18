@@ -14,8 +14,8 @@ const OVERRIDES_CONTENT = `import type { ComponentType } from "react"
 // ============================================
 // Framer Wrapper - Native Action Overrides
 // ============================================
-// Apply these overrides to any element in Framer
-// to trigger native functionality in the app.
+// These overrides ADD native functionality without
+// blocking Framer's built-in interactions.
 
 declare global {
   interface Window {
@@ -25,21 +25,34 @@ declare global {
   }
 }
 
+// Style to remove the blue tap highlight
+const noTapHighlight = {
+  WebkitTapHighlightColor: "transparent",
+  WebkitTouchCallout: "none",
+  WebkitUserSelect: "none",
+  userSelect: "none",
+} as const;
+
 /**
- * Haptic Feedback Override
- * Triggers a medium haptic vibration on tap.
- * 
- * Usage: Apply to any tappable element for tactile feedback.
+ * Haptic Feedback Override (Medium)
+ * Triggers haptic on tap START, allowing original interactions to continue.
  */
 export function TapVibration(Component: ComponentType): ComponentType {
   return (props: any) => {
+    const handleTapStart = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("haptics", "medium");
+      }
+      // Original onTapStart still fires via props spread
+    };
+    
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("haptics", "medium");
-          }
+        style={{ ...props.style, ...noTapHighlight }}
+        onTapStart={(e: any) => {
+          handleTapStart();
+          props.onTapStart?.(e); // Call original if exists
         }}
       />
     );
@@ -48,17 +61,22 @@ export function TapVibration(Component: ComponentType): ComponentType {
 
 /**
  * Light Haptic Feedback Override
- * Triggers a light haptic vibration on tap.
  */
 export function TapVibrationLight(Component: ComponentType): ComponentType {
   return (props: any) => {
+    const handleTapStart = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("haptics", "light");
+      }
+    };
+    
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("haptics", "light");
-          }
+        style={{ ...props.style, ...noTapHighlight }}
+        onTapStart={(e: any) => {
+          handleTapStart();
+          props.onTapStart?.(e);
         }}
       />
     );
@@ -67,17 +85,22 @@ export function TapVibrationLight(Component: ComponentType): ComponentType {
 
 /**
  * Heavy Haptic Feedback Override
- * Triggers a heavy haptic vibration on tap.
  */
 export function TapVibrationHeavy(Component: ComponentType): ComponentType {
   return (props: any) => {
+    const handleTapStart = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("haptics", "heavy");
+      }
+    };
+    
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("haptics", "heavy");
-          }
+        style={{ ...props.style, ...noTapHighlight }}
+        onTapStart={(e: any) => {
+          handleTapStart();
+          props.onTapStart?.(e);
         }}
       />
     );
@@ -86,19 +109,23 @@ export function TapVibrationHeavy(Component: ComponentType): ComponentType {
 
 /**
  * Open Scanner Override
- * Opens the native camera scanner on tap.
- * 
- * Usage: Apply to a "Scan" button to open the native camera.
+ * Opens native camera scanner, original interactions preserved.
  */
 export function OpenScanner(Component: ComponentType): ComponentType {
   return (props: any) => {
+    const handleTap = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("scanner", "open");
+      }
+    };
+    
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("scanner", "open");
-          }
+        style={{ ...props.style, ...noTapHighlight }}
+        onTap={(e: any) => {
+          handleTap();
+          props.onTap?.(e); // Call original onTap if exists
         }}
       />
     );
@@ -107,17 +134,23 @@ export function OpenScanner(Component: ComponentType): ComponentType {
 
 /**
  * Share Content Override
- * Opens the native share sheet with the current page URL.
+ * Opens native share sheet, original interactions preserved.
  */
 export function ShareContent(Component: ComponentType): ComponentType {
   return (props: any) => {
+    const handleTap = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("share", window.location.href);
+      }
+    };
+    
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("share", window.location.href);
-          }
+        style={{ ...props.style, ...noTapHighlight }}
+        onTap={(e: any) => {
+          handleTap();
+          props.onTap?.(e);
         }}
       />
     );
@@ -126,18 +159,39 @@ export function ShareContent(Component: ComponentType): ComponentType {
 
 /**
  * Open Settings Override
- * Opens the native app settings screen.
+ * Opens native app settings, original interactions preserved.
  */
 export function OpenSettings(Component: ComponentType): ComponentType {
+  return (props: any) => {
+    const handleTap = () => {
+      if (window.FramerNative) {
+        window.FramerNative.postMessage("settings", "open");
+      }
+    };
+    
+    return (
+      <Component
+        {...props}
+        style={{ ...props.style, ...noTapHighlight }}
+        onTap={(e: any) => {
+          handleTap();
+          props.onTap?.(e);
+        }}
+      />
+    );
+  };
+}
+
+/**
+ * No Tap Highlight Override (Standalone)
+ * Just removes the blue tap highlight without adding any native action.
+ */
+export function NoTapHighlight(Component: ComponentType): ComponentType {
   return (props: any) => {
     return (
       <Component
         {...props}
-        onTap={() => {
-          if (window.FramerNative) {
-            window.FramerNative.postMessage("settings", "open");
-          }
-        }}
+        style={{ ...props.style, ...noTapHighlight }}
       />
     );
   };
@@ -174,17 +228,30 @@ export async function getOverridesStatus(): Promise<OverridesStatus> {
 /**
  * Creates the NativeActions.tsx overrides file in the project.
  * If the file already exists, it will update its content.
+ * Checks permissions before modifying files.
  */
 export async function createOverridesFile(): Promise<void> {
   const status = await getOverridesStatus();
 
   if (status.installed && status.fileId) {
+    // Check permission before updating
+    const canSetContent = await framer.isAllowedTo("CodeFile.setFileContent");
+    if (!canSetContent) {
+      throw new Error("Permission denied: Cannot update code file content");
+    }
+    
     // Update existing file
     const file = await framer.getCodeFile(status.fileId);
     if (file) {
       await file.setFileContent(OVERRIDES_CONTENT);
     }
   } else {
+    // Check permission before creating
+    const canCreate = await framer.isAllowedTo("createCodeFile");
+    if (!canCreate) {
+      throw new Error("Permission denied: Cannot create code files");
+    }
+    
     // Create new file with name and content
     await framer.createCodeFile(OVERRIDES_FILE_NAME, OVERRIDES_CONTENT);
   }
@@ -203,3 +270,23 @@ export async function removeOverridesFile(): Promise<void> {
     }
   }
 }
+
+// ============================================
+// Available Overrides Configuration
+// ============================================
+
+/**
+ * List of available overrides that can be applied to layers.
+ * These match the exports in NativeActions.tsx.
+ */
+export const AVAILABLE_OVERRIDES = [
+  { name: "TapVibration", label: "Haptic Feedback (Medium)", icon: "📳" },
+  { name: "TapVibrationLight", label: "Haptic Feedback (Light)", icon: "📳" },
+  { name: "TapVibrationHeavy", label: "Haptic Feedback (Heavy)", icon: "📳" },
+  { name: "OpenScanner", label: "Open QR Scanner", icon: "📷" },
+  { name: "ShareContent", label: "Share Native Sheet", icon: "📤" },
+  { name: "OpenSettings", label: "Open App Settings", icon: "⚙️" },
+  { name: "NoTapHighlight", label: "Remove Tap Highlight", icon: "🚫" },
+] as const;
+
+export type OverrideName = (typeof AVAILABLE_OVERRIDES)[number]["name"];

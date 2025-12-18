@@ -110,9 +110,93 @@ h2 {
 /* Sections */
 .status-section,
 .actions-section,
-.build-section {
+.build-section,
+.quick-actions-section {
   display: flex;
   flex-direction: column;
+}
+
+/* Quick Actions Section */
+.quick-actions-section {
+  background: var(--framer-color-bg-secondary);
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid var(--framer-color-tint);
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quick-action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 8px;
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 60px;
+}
+
+.quick-action-button:hover:not(:disabled) {
+  background: var(--framer-color-bg-tertiary, rgba(255, 255, 255, 0.05));
+  border-color: var(--framer-color-tint);
+  transform: translateY(-1px);
+}
+
+.quick-action-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.quick-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quick-action-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.quick-action-label {
+  font-size: 10px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--framer-color-text-secondary);
+  line-height: 1.2;
+}
+
+.remove-override-btn {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+/* Debug Section */
+.debug-section {
+  background: var(--framer-color-bg-secondary);
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px dashed #ff9500;
+}
+
+.debug-button-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.debug-btn {
+  font-size: 11px;
+  padding: 8px 6px;
 }
 
 /* Button Groups */
